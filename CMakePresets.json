@@ -1,0 +1,55 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 20, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "PD_BUILD_TESTS": "ON",
+        "PD_BUILD_APPS": "ON"
+      }
+    },
+    {
+      "name": "cpu",
+      "inherits": "base",
+      "displayName": "CPU only (no CUDA toolchain required)",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "PD_BUILD_CUDA": "OFF" }
+    },
+    {
+      "name": "cpu-debug",
+      "inherits": "base",
+      "displayName": "CPU debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "PD_BUILD_CUDA": "OFF" }
+    },
+    {
+      "name": "cpu-asan",
+      "inherits": "base",
+      "displayName": "CPU debug + ASan/UBSan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "PD_BUILD_CUDA": "OFF",
+        "PD_SANITIZE": "ON"
+      }
+    },
+    {
+      "name": "cuda",
+      "inherits": "base",
+      "displayName": "CPU + CUDA (auto-detected, architecture not hardcoded)",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "PD_BUILD_CUDA": "ON" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "cpu", "configurePreset": "cpu" },
+    { "name": "cpu-debug", "configurePreset": "cpu-debug" },
+    { "name": "cpu-asan", "configurePreset": "cpu-asan" },
+    { "name": "cuda", "configurePreset": "cuda" }
+  ],
+  "testPresets": [
+    { "name": "cpu", "configurePreset": "cpu", "output": { "outputOnFailure": true } },
+    { "name": "cpu-asan", "configurePreset": "cpu-asan", "output": { "outputOnFailure": true } }
+  ]
+}

@@ -1,0 +1,13 @@
+[project]
+name = "pd-ref"
+version = "0.1.0"
+description = "Independent numpy reference implementation and tooling for phase-diversity-cuda"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "matplotlib>=3.6"]
+
+[tool.pytest.ini_options]
+pythonpath = ["python"]
+testpaths = ["python/tests"]

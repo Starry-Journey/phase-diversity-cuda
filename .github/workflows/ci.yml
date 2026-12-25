@@ -1,0 +1,72 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  cpu:
+    name: cpu (${{ matrix.label }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: full
+            preset: cpu
+            apt: "libfftw3-dev libnlopt-cxx-dev"
+            cmake_args: ""
+          - label: minimal-deps
+            preset: cpu
+            apt: ""
+            cmake_args: "-DPD_WITH_FFTW=OFF -DPD_WITH_NLOPT=OFF"
+          - label: asan-ubsan
+            preset: cpu-asan
+            apt: "libfftw3-dev libnlopt-cxx-dev"
+            cmake_args: ""
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build g++ ${{ matrix.apt }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install reference dependencies
+        run: python -m pip install --upgrade pip numpy
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }} ${{ matrix.cmake_args }}
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }}
+      - name: Test (unit + golden + reference check)
+        run: ctest --preset ${{ matrix.preset }}
+      - name: Reference self-tests
+        run: python -m unittest discover -s python/tests
+
+  cuda-compile:
+    name: cuda (compile only, no GPU required)
+    runs-on: ubuntu-24.04
+    container:
+      image: nvidia/cuda:12.6.0-devel-ubuntu24.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends cmake ninja-build g++ libfftw3-dev libnlopt-cxx-dev
+      - name: Configure
+        # The architecture is passed in, never hardcoded in CMakeLists.txt.
+        # CI has no GPU, so "native" is replaced by an explicit list here.
+        run: >
+          cmake -S . -B build/cuda -G Ninja
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DPD_BUILD_CUDA=ON
+          -DCMAKE_CUDA_ARCHITECTURES=75
+      - name: Build the CUDA smoke target
+        run: cmake --build build/cuda --target pd_device_query
+      - name: Build the CPU targets with CUDA enabled
+        run: cmake --build build/cuda

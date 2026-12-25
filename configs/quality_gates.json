@@ -1,0 +1,10 @@
+{
+  "comment": "立项目标（docs/02-验收标准与流程.md §2）。跑完 CPU 基线后允许调整一次，之后冻结；改动此文件必须同步 docs/02，并在实验记录中写明。",
+  "success_definition": "converged_ok（docs/01 §6 三分类）",
+  "statistics": "中位数 = 排序后中间值（偶数取两者平均）；P90/P95 = nearest-rank，sorted[ceil(q*n)-1]；最差 = max。失败样本保留在统计内。",
+  "datasets": {
+    "ideal": { "median_wfe_max": 0.02, "p95_wfe_max": 0.05, "success_rate_min": 0.95 },
+    "detector": { "median_wfe_max": 0.05, "p95_wfe_max": 0.12, "success_rate_min": 0.90 },
+    "stress": {}
+  }
+}
